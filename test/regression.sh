@@ -152,14 +152,15 @@ fi
 echo "OK"
 
 # --- 'latest' is on the right image -------------------------------------------
-step "'latest' is the newest version's default full-edition image"
+step "'latest' is the newest stable version's default full-edition image"
 default_flavor="$(sed -n 's/^default_flavor="\(.*\)"$/\1/p' generate-stackbrew-library.sh)"
 default_java="$(sed -n 's/^default_java="\(.*\)"$/\1/p' generate-stackbrew-library.sh)"
 if [[ -z "$default_flavor" || -z "$default_java" ]]; then
     echo "FAIL: could not read default_flavor/default_java from generate-stackbrew-library.sh"
     exit 1
 fi
-newest_mm="$(jq -r '.versions | keys_unsorted | last' versions.json)"
+# Pre-releases (patch version with a "-" suffix) never take 'latest'.
+newest_mm="$(jq -r '[.versions | to_entries[] | select(.value.version | contains("-") | not) | .key] | last' versions.json)"
 newest_patch="$(jq -r --arg mm "$newest_mm" '.versions[$mm].version' versions.json)"
 # Paragraph mode: one record per manifest block; prints "<Directory>|, <tags>," for the block tagged latest.
 latest_block="$(awk -v RS= -F'\n' '

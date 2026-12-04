@@ -42,3 +42,43 @@ Directory: 7.4/jdk25
 Tags: 7.4.9-jdk25-base, 7.4-jdk25-base, 7.4.9-jdk25-temurin-base, 7.4-jdk25-temurin-base, 7-jdk25-base, 7-jdk25-temurin-base, 7.4.9-base, 7.4-base, 7-base, base
 Architectures: amd64, arm64v8
 Directory: 7.4/jdk25-base
+
+Tags: 8.0.0-alpha.1-jdk8, 8.0.0-alpha.1-jdk8-temurin
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk8
+
+Tags: 8.0.0-alpha.1-jdk8-base, 8.0.0-alpha.1-jdk8-temurin-base
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk8-base
+
+Tags: 8.0.0-alpha.1-jdk11, 8.0.0-alpha.1-jdk11-temurin
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk11
+
+Tags: 8.0.0-alpha.1-jdk11-base, 8.0.0-alpha.1-jdk11-temurin-base
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk11-base
+
+Tags: 8.0.0-alpha.1-jdk17, 8.0.0-alpha.1-jdk17-temurin
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk17
+
+Tags: 8.0.0-alpha.1-jdk17-base, 8.0.0-alpha.1-jdk17-temurin-base
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk17-base
+
+Tags: 8.0.0-alpha.1-jdk21, 8.0.0-alpha.1-jdk21-temurin
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk21
+
+Tags: 8.0.0-alpha.1-jdk21-base, 8.0.0-alpha.1-jdk21-temurin-base
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk21-base
+
+Tags: 8.0.0-alpha.1-jdk25, 8.0.0-alpha.1-jdk25-temurin, 8.0.0-alpha.1
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk25
+
+Tags: 8.0.0-alpha.1-jdk25-base, 8.0.0-alpha.1-jdk25-temurin-base, 8.0.0-alpha.1-base
+Architectures: amd64, arm64v8
+Directory: 8.0/jdk25-base
