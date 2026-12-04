@@ -134,8 +134,40 @@ Then regenerate. Note:
 
 - The **overall latest** (the version that earns `latest`/`<major>` tags) is determined by the LAST key in `.versions`. Put newer versions later.
 - If it's a new major (e.g. `8.0`), the `<major>-…` tag for `8` will move to it automatically.
+- If the version is not stable yet (e.g. `8.0.0-alpha.1`), follow [section 4](#4-add-a-pre-release-version-eg-800-alpha1) instead, so `latest` is not affected.
 
-### 4. Modify a Dockerfile template
+### 4. Add a pre-release version (e.g. 8.0.0-alpha.1)
+
+A version is a pre-release when its `version` string has a `-` suffix: `alpha.N`, `beta.N`, `rc.N`, etc. Pre-releases are published, but they never take the moving tags (`latest`, `base`, `<major>`, `<major.minor>`), which stay on the newest stable version.
+
+1. Add the entry to `versions.json`, with the full pre-release string as `version`:
+
+   ```json
+   "8.0": {
+       "version": "8.0.0-alpha.1",
+       "runtimes": { "jdk": ["8", "11", "17", "21", "25"] }
+   }
+   ```
+
+   The key is still `major.minor`, and it must be a prefix of `version`. Position in the file does not matter for pre-releases.
+
+2. Regenerate, review the tags, and run the tests:
+
+   ```bash
+   ./update.sh                            # creates 8.0/jdk*[-base]/
+   ./test/update-golden.sh                # review: 8.0.0-alpha.1 must only have exact-version tags
+   ./test/lint.sh && ./test/regression.sh
+   git add versions.json 8.0 test/golden-manifest.txt
+   git commit -m "Add Lightstreamer 8.0.0-alpha.1"
+   ```
+
+   Expected tags for `8.0/jdk25` (full): `8.0.0-alpha.1-jdk25`, `8.0.0-alpha.1-jdk25-temurin`, `8.0.0-alpha.1`. There must be no `8.0`, `8` or `latest`.
+
+3. To move to the next pre-release (`alpha.2`, `beta.1`, ...), change only the `version` string and repeat step 2, as for a patch bump.
+
+4. To promote it to stable, drop the suffix (`"version": "8.0.0"`) and repeat step 2. The moving tags (`latest`, `8`, `8.0`) now move to it, provided it is the last key in `versions`.
+
+### 5. Modify a Dockerfile template
 
 Edit `Dockerfile.template` (full edition) or `Dockerfile-base.template` (base edition). Then:
 
@@ -147,7 +179,7 @@ Edit `Dockerfile.template` (full edition) or `Dockerfile-base.template` (base ed
 
 The `build-and-run.sh` step is slow (10–30 min) but it's the only way to catch template bugs that only surface at `docker build` time — a broken template renders to a syntactically-fine Dockerfile that fails when Docker tries to execute it.
 
-### 5. Change tag naming rules
+### 6. Change tag naming rules
 
 Tag rules live inside the main loop of [`generate-stackbrew-library.sh`](../generate-stackbrew-library.sh) — read the inline comments there before editing.
 
