@@ -21,7 +21,7 @@ This document is for anyone modifying the Lightstreamer Docker images — whethe
 │   ├── golden-manifest.txt           ← Expected manifest without GitCommit lines (committed)
 │   ├── update-golden.sh              ← Regenerates the golden and shows the diff to review
 │   ├── check-release.sh              ← Publish-time gate: manifest GitCommits are on master and current
-│   └── build-and-run.sh              ← Layer 3: build every image, healthcheck the full ones
+│   └── build-and-run.sh              ← Layer 3: build every image, smoke-test the full ones
 │
 └── docs/                             ← This file lives here
 ```
@@ -203,7 +203,7 @@ Run in order; each layer builds on the previous:
 |---|---|---|---|
 | Static | `./test/lint.sh` | ~1s | shellcheck + JSON schema + hadolint on generated Dockerfiles |
 | Regression | `./test/regression.sh` | ~1s | generated tree up to date (else run `./update.sh`), placeholders resolved, tag consistency, golden diff |
-| Build + run | `./test/build-and-run.sh` | 10–30 min | actually builds every image; runs each full-edition variant and checks `/lightstreamer/healthcheck` |
+| Build + run | `./test/build-and-run.sh` | 10–30 min | actually builds every image; runs each full-edition variant and checks that the server answers on port 8080 via `/lightstreamer/healthcheck` (on 8.x this is a real health check: 200 only if enabled in the conf, 4xx otherwise; on 7.x the feature is disabled by default but the server still answers 200, so it is only a smoke test) |
 
 The first two should pass on every commit. The third is optional per commit but expected before opening a PR that touches templates or the generator.
 
@@ -343,7 +343,7 @@ Once the refactor merges to `master`, regenerate normally: the commits are then 
 - **shellcheck** (recommended)
 - **hadolint** (recommended)
 - **envsubst** (part of gettext, usually preinstalled)
-- **curl** (for `test/build-and-run.sh`'s healthcheck probe)
+- **curl** (for `test/build-and-run.sh`'s HTTP probe)
 
 On Debian/Ubuntu:
 
