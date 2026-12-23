@@ -6,9 +6,9 @@
 
 FROM eclipse-temurin:25-jdk
 LABEL org.opencontainers.image.authors="Lightstreamer Server Development Team <support@lightstreamer.com>"
-ENV LIGHTSTREAMER_VERSION=8.0.0-alpha.1
+ENV LIGHTSTREAMER_VERSION=8.0.0-alpha1
 
-ARG LIGHTSTREAMER_URL_DOWNLOAD=https://lightstreamer.com/distros/ls-server/8.0.0-alpha.1/Lightstreamer-8.0.0-alpha.1.tar.gz
+ARG LIGHTSTREAMER_URL_DOWNLOAD=https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/Lightstreamer-8.0.0-alpha1.tar.gz
 ARG FINGERPRINT=9B90BFD14309C7DA5EF58D7D4A8C08966F29B4D2
 
 WORKDIR /lightstreamer
@@ -38,6 +38,9 @@ RUN set -eux; \
                -e '/<logger name="LightstreamerLogger.license/,+2s/<appender-ref ref="LSConsole" \/>/<!-- <appender-ref ref="LSConsole" \/> -->/' \
                -e '/<logger name="LightstreamerProxyAdapters/,+2s/<appender-ref ref="LSConsole" \/>/<!-- <appender-ref ref="LSConsole" \/> -->/' \
                conf/lightstreamer_log_conf.xml; \
+# Enable the healthcheck url on all server sockets within the <healthcheck> block
+        sed -i '/<healthcheck>/,/<\/healthcheck>/s|<available_on_all_servers>N</available_on_all_servers>|<available_on_all_servers>Y</available_on_all_servers>|' conf/lightstreamer_conf.xml; \
+        grep -Pzq '(?s)<healthcheck>(?:(?!</healthcheck>).)*<available_on_all_servers>Y</available_on_all_servers>' conf/lightstreamer_conf.xml; \
 # Remove no longer needed files
         rm Lightstreamer.tar.gz Lightstreamer.tar.gz.asc; \
         gpgconf --kill all; \

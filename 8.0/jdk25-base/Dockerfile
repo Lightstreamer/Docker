@@ -12,9 +12,9 @@
 
 FROM eclipse-temurin:25-jdk
 LABEL org.opencontainers.image.authors="Lightstreamer Server Development Team <support@lightstreamer.com>"
-ENV LIGHTSTREAMER_VERSION=8.0.0-alpha.1
+ENV LIGHTSTREAMER_VERSION=8.0.0-alpha1
 
-ARG LIGHTSTREAMER_URL_DOWNLOAD=https://lightstreamer.com/distros/ls-server/8.0.0-alpha.1/Lightstreamer-8.0.0-alpha.1.tar.gz
+ARG LIGHTSTREAMER_URL_DOWNLOAD=https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/Lightstreamer-8.0.0-alpha1.tar.gz
 ARG FINGERPRINT=9B90BFD14309C7DA5EF58D7D4A8C08966F29B4D2
 
 WORKDIR /lightstreamer
