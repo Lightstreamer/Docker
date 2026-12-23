@@ -34,6 +34,16 @@ jq -r '
     fi
     export LEGACY_PATCH
 
+    # Healthcheck: the Lightstreamer 8+ distribution ships with the
+    # /lightstreamer/healthcheck url disabled; turn it on for all server
+    # sockets, and fail the build if the setting is not found. Empty before 8.
+    if (( ${APP_VERSION%%.*} >= 8 )); then
+        HEALTHCHECK_PATCH=$'# Enable the healthcheck url on all server sockets within the <healthcheck> block\n        sed -i \'/<healthcheck>/,/<\\/healthcheck>/s|<available_on_all_servers>N</available_on_all_servers>|<available_on_all_servers>Y</available_on_all_servers>|\' conf/lightstreamer_conf.xml; \\\n        grep -Pzq \'(?s)<healthcheck>(?:(?!</healthcheck>).)*<available_on_all_servers>Y</available_on_all_servers>\' conf/lightstreamer_conf.xml; \\\n'
+    else
+        HEALTHCHECK_PATCH=""
+    fi
+    export HEALTHCHECK_PATCH
+
     # Documentation directory to strip in the base edition: it was renamed from
     # "DOCS-SDKs" to "docs" in Lightstreamer 7.1.2. We anchor the comparison on
     # that release even though this repo never carries it (7.1's only patch here
@@ -69,7 +79,7 @@ jq -r '
     fi
     mkdir -p "$target_dir"
 
-    envsubst '${JAVA_VERSION} ${FLAVOR} ${LIGHTSTREAMER_VERSION} ${LEGACY_PATCH} ${DOCS_DIR} ${EXTRA_STRIP}' \
+    envsubst '${JAVA_VERSION} ${FLAVOR} ${LIGHTSTREAMER_VERSION} ${LEGACY_PATCH} ${HEALTHCHECK_PATCH} ${DOCS_DIR} ${EXTRA_STRIP}' \
         < "$template" > "${target_dir}/Dockerfile"
 
     echo "Generated: ${target_dir#"$tmp/"}/Dockerfile (Lightstreamer ${LIGHTSTREAMER_VERSION}, ${VARIANT})"

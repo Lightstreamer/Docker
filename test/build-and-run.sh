@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # Build every image, and for every full-edition variant, run it and verify
-# /lightstreamer/healthcheck returns 2xx within 60 seconds. Base-edition
-# variants are built (which validates the Dockerfile) but not run — they
-# ship without conf/*.xml and cannot start standalone.
+# the server answers HTTP 2xx on port 8080 within 60 seconds (smoke test).
+# Base-edition variants are built (which validates the Dockerfile) but not
+# run — they ship without conf/*.xml and cannot start standalone.
+#
+# The probe URL is /lightstreamer/healthcheck. The server answers 200 there
+# only if the healthcheck is enabled in its configuration (in 8.x it answers
+# 4xx otherwise), so on 8.x this is a real health check, and the image's conf
+# must enable it. On 7.x the feature is disabled in the shipped configuration
+# and the server still answers 200 (its generic "invalid URI" page, as for any
+# /lightstreamer/* URL, observed on 7.4.9), so there a 2xx only proves that
+# the server started and serves HTTP.
 #
 # Tests whatever is currently on disk. Run ./update.sh first if versions.json
 # or a template changed.
@@ -58,8 +66,8 @@ for dir in "${image_dirs[@]}"; do
               -p 127.0.0.1:0:8080 "$tag")
     port=$(docker port "$cid" 8080 | awk -F: '{print $NF; exit}')
 
-    # Wait up to 60s for Lightstreamer's /lightstreamer/healthcheck endpoint
-    # to return 2xx, OR for the container to die. `curl -f` makes non-2xx
+    # Wait up to 60s for the server to answer 2xx on the probe URL (see the
+    # header note), OR for the container to die. `curl -f` makes non-2xx
     # count as failure, so we keep polling while the server is still starting.
     started=false
     deadline=$((SECONDS + 60))
@@ -76,7 +84,7 @@ for dir in "${image_dirs[@]}"; do
     done
 
     if $started; then
-        echo "run:  OK (/lightstreamer/healthcheck responded on port ${port})"
+        echo "run:  OK (HTTP server responded on port ${port})"
         pass=$((pass + 1))
     else
         echo "RUN FAILED — last 30 lines of container logs:"

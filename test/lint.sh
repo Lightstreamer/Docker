@@ -39,8 +39,8 @@ check_jq ".versions is a non-empty object" \
     '.versions | type == "object" and (to_entries | length > 0)'
 
 step "jq: every version has a semver-shaped patch and non-empty runtimes"
-check_jq "each .version matches N.N.N" \
-    '[.versions[] | .version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")] | all'
+check_jq "each .version matches N.N.N or N.N.N-<prerelease>" \
+    '[.versions[] | .version | test("^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$")] | all'
 check_jq "each .runtimes is a non-empty object" \
     '[.versions[] | .runtimes | type == "object" and (to_entries | length > 0)] | all'
 check_jq "each runtimes[flavor] is a non-empty array of strings" \

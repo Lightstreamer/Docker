@@ -38,7 +38,7 @@ ${LEGACY_PATCH}# Adjust the logging configuration in order to log only on standa
                -e '/<logger name="LightstreamerLogger.license/,+2s/<appender-ref ref="LSConsole" \/>/<!-- <appender-ref ref="LSConsole" \/> -->/' \
                -e '/<logger name="LightstreamerProxyAdapters/,+2s/<appender-ref ref="LSConsole" \/>/<!-- <appender-ref ref="LSConsole" \/> -->/' \
                conf/lightstreamer_log_conf.xml; \
-# Remove no longer needed files
+${HEALTHCHECK_PATCH}# Remove no longer needed files
         rm Lightstreamer.tar.gz Lightstreamer.tar.gz.asc; \
         gpgconf --kill all; \
         rm -rf "$GNUPGHOME"; \

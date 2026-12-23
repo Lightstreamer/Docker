@@ -30,12 +30,17 @@ while read -r mm patch; do
 done < <(jq -r '.versions | to_entries[] | "\(.key) \(.value.version)"' versions.json)
 
 # Latest minor per major (last write wins since mm_list is oldest -> newest)
-# and the overall latest major.minor.
+# and the overall latest major.minor. Pre-releases (a patch version with a
+# "-" suffix, e.g. 8.0.0-alpha.1) are skipped, so they never take over the
+# moving tags (`latest`, `<major>`, `<mm>`) from the newest stable version.
+is_prerelease() { [[ "${patch_of[$1]}" == *-* ]]; }
 declare -A latest_minor_per_major=()
+overall_latest_mm=""
 for mm in "${mm_list[@]}"; do
+    is_prerelease "$mm" && continue
     latest_minor_per_major["${mm%%.*}"]="$mm"
+    overall_latest_mm="$mm"
 done
-overall_latest_mm="${mm_list[-1]}"
 
 # Per-version canonical combination: the (flavor, java) pair that this
 # version's bare tags (patch, mm, and — when this is the latest minor of its
@@ -109,7 +114,7 @@ for dir in "${image_dirs[@]}"; do
     fi
 
     # --- Classify this image (1 = yes, 0 = no) ---
-    is_latest_minor=0;    [[ "${latest_minor_per_major[$major]}" == "$mm" ]] && is_latest_minor=1
+    is_latest_minor=0;    [[ "${latest_minor_per_major[$major]:-}" == "$mm" ]] && is_latest_minor=1
     is_overall_latest=0;  [[ "$mm" == "$overall_latest_mm" ]]               && is_overall_latest=1
     # Canonical = the (flavor, java) this version's bare tags point to.
     is_canonical=0
@@ -128,10 +133,18 @@ for dir in "${image_dirs[@]}"; do
 
     # Primary (flavor+java) tags, plus a "-temurin" mirror kept for
     # backwards compatibility with the previously-published DOI manifest.
-    tags=(
-        "${patch}-${flavor}${java}${vsuf}"          "${mm}-${flavor}${java}${vsuf}"
-        "${patch}-${flavor}${java}-temurin${vsuf}"  "${mm}-${flavor}${java}-temurin${vsuf}"
-    )
+    # Pre-releases only get exact-version tags; the moving <mm> tags are for stable versions.
+    if is_prerelease "$mm"; then
+        tags=(
+            "${patch}-${flavor}${java}${vsuf}"
+            "${patch}-${flavor}${java}-temurin${vsuf}"
+        )
+    else
+        tags=(
+            "${patch}-${flavor}${java}${vsuf}"          "${mm}-${flavor}${java}${vsuf}"
+            "${patch}-${flavor}${java}-temurin${vsuf}"  "${mm}-${flavor}${java}-temurin${vsuf}"
+        )
+    fi
     if (( is_latest_minor )); then
         tags+=(
             "${major}-${flavor}${java}${vsuf}"
@@ -140,7 +153,10 @@ for dir in "${image_dirs[@]}"; do
     fi
     # Bare tags (no flavor/java suffix) — only for the canonical (flavor,java)
     # of this mm.
-    (( is_canonical ))                      && tags+=( "${patch}${vsuf}" "${mm}${vsuf}" )
+    if (( is_canonical )); then
+        tags+=( "${patch}${vsuf}" )
+        is_prerelease "$mm" || tags+=( "${mm}${vsuf}" )
+    fi
     (( is_canonical && is_latest_minor ))   && tags+=( "${major}${vsuf}" )
     (( is_canonical && is_overall_latest )) && tags+=( "$( (( is_default_variant )) && echo latest || echo "${variant}" )" )
 
