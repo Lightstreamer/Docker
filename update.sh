@@ -38,7 +38,7 @@ jq -r '
     # /lightstreamer/healthcheck url disabled; turn it on for all server
     # sockets, and fail the build if the setting is not found. Empty before 8.
     if (( ${APP_VERSION%%.*} >= 8 )); then
-        HEALTHCHECK_PATCH=$'# Enable the healthcheck url on all server sockets (only within the <healthcheck> block, since <available_on_all_servers> is also used by other elements)\n        sed -i \'/<healthcheck>/,/<\\/healthcheck>/s|<available_on_all_servers>N</available_on_all_servers>|<available_on_all_servers>Y</available_on_all_servers>|\' conf/lightstreamer_conf.xml; \\\n        grep -Pzq \'(?s)<healthcheck>(?:(?!</healthcheck>).)*<available_on_all_servers>Y</available_on_all_servers>\' conf/lightstreamer_conf.xml; \\\n'
+        HEALTHCHECK_PATCH=$'# Enable the healthcheck url on all server sockets within the <healthcheck> block\n        sed -i \'/<healthcheck>/,/<\\/healthcheck>/s|<available_on_all_servers>N</available_on_all_servers>|<available_on_all_servers>Y</available_on_all_servers>|\' conf/lightstreamer_conf.xml; \\\n        grep -Pzq \'(?s)<healthcheck>(?:(?!</healthcheck>).)*<available_on_all_servers>Y</available_on_all_servers>\' conf/lightstreamer_conf.xml; \\\n'
     else
         HEALTHCHECK_PATCH=""
     fi
