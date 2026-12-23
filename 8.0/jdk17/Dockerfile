@@ -38,7 +38,7 @@ RUN set -eux; \
                -e '/<logger name="LightstreamerLogger.license/,+2s/<appender-ref ref="LSConsole" \/>/<!-- <appender-ref ref="LSConsole" \/> -->/' \
                -e '/<logger name="LightstreamerProxyAdapters/,+2s/<appender-ref ref="LSConsole" \/>/<!-- <appender-ref ref="LSConsole" \/> -->/' \
                conf/lightstreamer_log_conf.xml; \
-# Enable the healthcheck url on all server sockets (only within the <healthcheck> block, since <available_on_all_servers> is also used by other elements)
+# Enable the healthcheck url on all server sockets within the <healthcheck> block
         sed -i '/<healthcheck>/,/<\/healthcheck>/s|<available_on_all_servers>N</available_on_all_servers>|<available_on_all_servers>Y</available_on_all_servers>|' conf/lightstreamer_conf.xml; \
         grep -Pzq '(?s)<healthcheck>(?:(?!</healthcheck>).)*<available_on_all_servers>Y</available_on_all_servers>' conf/lightstreamer_conf.xml; \
 # Remove no longer needed files
