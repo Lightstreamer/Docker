@@ -43,6 +43,7 @@ jq -r '
         HEALTHCHECK_PATCH=""
     fi
     export HEALTHCHECK_PATCH
+
     # Documentation directory to strip in the base edition: it was renamed from
     # "DOCS-SDKs" to "docs" in Lightstreamer 7.1.2. We anchor the comparison on
     # that release even though this repo never carries it (7.1's only patch here
